@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SICRM Competitive Intelligence</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2457d6;--green:#16845b;--red:#c43d4b;--amber:#a96808}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{background:#14213d;color:white;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#cbd5e1;font-size:12px}
+.wrap{max-width:1200px;margin:24px auto;padding:0 18px}.notice{background:#fff8e8;border:1px solid #f0d79c;color:#684b12;border-radius:10px;padding:12px 15px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.k{font-size:12px;color:var(--muted)}.v{font-size:27px;font-weight:700;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px}.panel h2{font-size:15px;margin:0 0 14px}
+label{display:block;font-size:12px;font-weight:600;color:#475467;margin:10px 0 5px}input,select{width:100%;padding:10px;border:1px solid #cfd6e2;border-radius:7px;font:inherit;background:white}
+button{border:0;border-radius:7px;padding:10px 13px;background:var(--blue);color:white;font-weight:600;cursor:pointer}button.secondary{background:#edf1f8;color:#26344f}button.danger{background:#fff0f0;color:#a52d39}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.muted{color:var(--muted);font-size:12px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#667085;background:#f8fafc;font-weight:600}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}td a{color:var(--blue);word-break:break-all}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;background:#edf1f8}.pill.down{background:#e8f7f0;color:var(--green)}.pill.up{background:#fff0f0;color:var(--red)}.pill.none{background:#f1f3f6;color:#667085}
+.empty{text-align:center;padding:30px;color:var(--muted)}.foot{margin-top:18px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:520px){header{padding:16px}.cards{grid-template-columns:1fr 1fr}.wrap{padding:0 10px}}
+</style></head>
+<body>
+<header><div><h1>SICRM Competitive Intelligence</h1><p>Competitor price movement workspace · Click-to-open evaluation prototype</p></div><span style="font-size:12px;color:#d7e2ff">Prototype 0.1</span></header>
+<div class="wrap">
+<div class="notice"><b>Prototype note:</b> This file opens without Python or installation. Retailer websites generally block direct price extraction from local browser files, so this evaluation version lets you record price observations and see the price-change intelligence. Automatic retailer fetching will need an approved data source/service in the next build.</div>
+<div class="cards">
+ <div class="card"><div class="k">Tracked products</div><div class="v" id="countProducts">0</div></div>
+ <div class="card"><div class="k">Price decreases</div><div class="v green" id="countDown">0</div></div>
+ <div class="card"><div class="k">Price increases</div><div class="v red" id="countUp">0</div></div>
+ <div class="card"><div class="k">Price observations</div><div class="v" id="countObs">0</div></div>
+</div>
+<div class="layout">
+<section class="panel">
+<h2>Add competitor product</h2>
+<label>Competitor</label><select id="competitor"><option>Walmart</option><option>Best Buy</option><option>Target</option><option>Other</option></select>
+<label>Product name</label><input id="name" placeholder="e.g. Wireless headphones model X100">
+<label>Product URL</label><input id="url" placeholder="https://retailer.com/product">
+<label>Currency</label><select id="currency"><option>USD</option><option>CAD</option><option>GBP</option><option>EUR</option><option>INR</option></select>
+<label>Observed price</label><input id="price" type="number" min="0" step="0.01" placeholder="Enter current observed price">
+<div class="actions"><button id="addBtn">Add product & save price</button></div>
+<p class="muted">Add the URL and its currently observed price. You can record another observation later to calculate the movement.</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>Record another price check</h2>
+<label>Select tracked product</label><select id="productSelect"></select>
+<label>New observed price</label><input id="newPrice" type="number" min="0" step="0.01" placeholder="Enter latest price">
+<div class="actions"><button id="recordBtn">Save new observation</button></div>
+<p class="muted">The app compares the latest observation with the previous one and labels the movement.</p>
+</section>
+<section class="panel">
+<div class="toolbar"><h2 style="margin:0">Competitor price watchlist</h2><div class="actions" style="margin:0"><button class="secondary" id="exportBtn">Export CSV</button><button class="secondary" id="demoBtn">Load demo</button></div></div>
+<div style="overflow:auto"><table><thead><tr><th>Competitor / Product</th><th>Latest price</th><th>Previous price</th><th>Change</th><th>Last checked</th><th>URL</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty">No products yet. Add a competitor product to begin.</div>
+<div class="foot">Data is stored in this browser on this device. Clearing browser site data may remove it. Do not enter confidential internal information.</div>
+</section>
+</div>
+<div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Price observation history</h2><span class="muted">Most recent first</span></div><div style="overflow:auto"><table><thead><tr><th>Date / time</th><th>Competitor</th><th>Product</th><th>Observed price</th><th>Movement vs previous</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</div>
+<script>
+const KEY="sicrm_ci_prototype_01";
+let items=JSON.parse(localStorage.getItem(KEY)||"[]");
+const $=id=>document.getElementById(id);
+const money=(n,c)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c||"USD"}).format(n);
+const stamp=()=>new Date().toLocaleString();
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function movement(a,b){if(a==null||b==null)return {label:"First check",cls:"none",delta:null};let d=a-b,p=b?d/b*100:0;return d<0?{label:`↓ ${Math.abs(p).toFixed(1)}%`,cls:"down",delta:d}:d>0?{label:`↑ ${p.toFixed(1)}%`,cls:"up",delta:d}:{label:"No change",cls:"none",delta:0}}
+function render(){
+ $("countProducts").textContent=items.length;
+ let downs=0,ups=0,obs=0;items.forEach(x=>{obs+=x.history.length;if(x.history.length>1){let m=movement(x.history.at(-1).price,x.history.at(-2).price);if(m.delta<0)downs++;if(m.delta>0)ups++}});
+ $("countDown").textContent=downs;$("countUp").textContent=ups;$("countObs").textContent=obs;
+ $("productSelect").innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.competitor)} — ${esc(x.name)}</option>`).join("");
+ $("rows").innerHTML=items.map(x=>{let h=x.history,cur=h.at(-1),prev=h.at(-2),m=movement(cur?.price,prev?.price);return `<tr><td><b>${esc(x.competitor)}</b><br>${esc(x.name)}</td><td><b>${cur?money(cur.price,x.currency):"—"}</b></td><td>${prev?money(prev.price,x.currency):"—"}</td><td><span class="pill ${m.cls}">${m.label}</span></td><td>${cur?esc(cur.time):"—"}</td><td><a href="${escAttr(x.url)}" target="_blank" rel="noopener">Open URL</a></td><td><button class="danger" onclick="removeItem('${x.id}')">Remove</button></td></tr>`}).join("");
+ $("empty").style.display=items.length?"none":"block";
+ let all=[];items.forEach(x=>x.history.forEach((h,i)=>{let m=movement(h.price,x.history[i-1]?.price);all.push({x,h,m})}));
+ all.sort((a,b)=>b.h.epoch-a.h.epoch);
+ $("historyRows").innerHTML=all.map(o=>`<tr><td>${esc(o.h.time)}</td><td>${esc(o.x.competitor)}</td><td>${esc(o.x.name)}</td><td>${money(o.h.price,o.x.currency)}</td><td><span class="pill ${o.m.cls}">${o.m.label}</span></td></tr>`).join("");
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escAttr(s){return esc(s)}
+function addObs(x,p){let d=new Date();x.history.push({price:p,time:d.toLocaleString(),epoch:d.getTime()})}
+$("addBtn").onclick=()=>{let competitor=$("competitor").value,name=$("name").value.trim(),url=$("url").value.trim(),price=Number($("price").value),currency=$("currency").value;if(!name||!/^https?:\/\//i.test(url)||!Number.isFinite(price)||price<=0){alert("Enter a product name, valid http/https URL and price greater than zero.");return}if(items.some(x=>x.url===url)){alert("This URL is already in the watchlist.");return}let x={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),competitor,name,url,currency,history:[]};addObs(x,price);items.push(x);$("name").value="";$("url").value="";$("price").value="";save()};
+$("recordBtn").onclick=()=>{let x=items.find(x=>x.id===$("productSelect").value),p=Number($("newPrice").value);if(!x||!Number.isFinite(p)||p<=0){alert("Select a product and enter a valid price.");return}addObs(x,p);$("newPrice").value="";save()};
+window.removeItem=id=>{if(confirm("Remove this product and its local price history?")){items=items.filter(x=>x.id!==id);save()}};
+$("exportBtn").onclick=()=>{let lines=[["Competitor","Product","URL","Currency","Checked at","Price","Previous price","Change percent"]];items.forEach(x=>x.history.forEach((h,i)=>{let prev=x.history[i-1],pct=prev?(h.price-prev.price)/prev.price*100:null;lines.push([x.competitor,x.name,x.url,x.currency,h.time,h.price,prev?.price??"",pct==null?"":pct.toFixed(2)])}));let csv=lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="sicrm_competitor_price_history.csv";a.click();URL.revokeObjectURL(a.href)};
+$("demoBtn").onclick=()=>{if(items.length&&!confirm("Add demo products to the current watchlist?"))return;let demo=[["Walmart","Wireless Headphones X100","https://www.walmart.com/","USD",199.99,149.99],["Best Buy","Wireless Headphones X100","https://www.bestbuy.com/","USD",189.99,179.99],["Target","Wireless Headphones X100","https://www.target.com/","USD",179.99,184.99]];demo.forEach(d=>{let x={id:String(Date.now())+Math.random(),competitor:d[0],name:d[1],url:d[2],currency:d[3],history:[]};addObs(x,d[4]);let first=x.history[0];x.history.push({...first,price:d[5],time:new Date(Date.now()+1000).toLocaleString(),epoch:Date.now()+1000});items.push(x)});save()};
+render();
+</script></body></html>
